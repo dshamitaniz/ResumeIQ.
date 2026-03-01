@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useResumeStore } from '../store/useResumeStore';
 import { useNavigate } from 'react-router-dom';
+import { parseResume } from '../services/gemini';
 
 const ResumeBuilder = () => {
   const { resumeData, setResumeData, updatePersonalInfo, updateExperience, updateEducation, updateSkills } = useResumeStore();
@@ -33,15 +34,9 @@ const ResumeBuilder = () => {
     if (!file) return;
 
     setIsUploading(true);
-    const formData = new FormData();
-    formData.append('resume', file);
 
     try {
-      const response = await fetch('/api/resume/parse', {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await response.json();
+      const data = await parseResume(file);
       setResumeData(data);
     } catch (error) {
       console.error('Upload failed:', error);

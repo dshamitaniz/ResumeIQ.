@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Search, CheckCircle2, AlertTriangle, XCircle, Loader2, Sparkles, Target } from 'lucide-react';
 import { useResumeStore } from '../store/useResumeStore';
+import { performGapAnalysis } from '../services/gemini';
 
 const GapAnalysis = () => {
   const { resumeData } = useResumeStore();
@@ -13,12 +14,7 @@ const GapAnalysis = () => {
     if (!jobDescription || !resumeData) return;
     setIsAnalyzing(true);
     try {
-      const response = await fetch('/api/resume/gap-analysis', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resumeData, jobDescription }),
-      });
-      const data = await response.json();
+      const data = await performGapAnalysis(resumeData, jobDescription);
       setResults(data);
     } catch (err) {
       console.error(err);

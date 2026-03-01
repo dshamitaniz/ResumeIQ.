@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Linkedin, Copy, CheckCircle2, Loader2, Sparkles, User, Briefcase, Layout } from 'lucide-react';
 import { useResumeStore } from '../store/useResumeStore';
+import { optimizeLinkedIn } from '../services/gemini';
 
 const LinkedInOptimizer = () => {
   const { resumeData } = useResumeStore();
@@ -13,12 +14,7 @@ const LinkedInOptimizer = () => {
     if (!resumeData) return;
     setIsOptimizing(true);
     try {
-      const response = await fetch('/api/linkedin/optimize', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resumeData }),
-      });
-      const data = await response.json();
+      const data = await optimizeLinkedIn(resumeData);
       setResults(data);
     } catch (err) {
       console.error(err);

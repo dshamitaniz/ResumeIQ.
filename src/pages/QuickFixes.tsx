@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Zap, CheckCircle2, ArrowRight, Sparkles, Lock, Edit3, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useResumeStore } from '../store/useResumeStore';
+import { rewriteResumeSection } from '../services/gemini';
 
 const QuickFixes = () => {
   const { resumeData, roastData, applyRewrite } = useResumeStore();
@@ -12,16 +13,7 @@ const QuickFixes = () => {
   const handleRewrite = async (error: any) => {
     setRewritingId(error.id);
     try {
-      const response = await fetch('/api/resume/rewrite', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          resumeData: resumeData,
-          errorId: error.id,
-          type: error.type
-        }),
-      });
-      const data = await response.json();
+      const data = await rewriteResumeSection(resumeData, error.id, error.type);
       setRewrites(prev => ({ ...prev, [error.id]: data }));
     } catch (err) {
       console.error(err);

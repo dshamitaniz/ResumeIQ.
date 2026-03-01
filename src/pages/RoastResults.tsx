@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useResumeStore } from "../store/useResumeStore";
+import { roastResume } from "../services/gemini";
 
 const RoastResults = () => {
   const { resumeData, roastData, setRoastData } = useResumeStore();
@@ -27,19 +28,7 @@ const RoastResults = () => {
       const fetchRoast = async () => {
         setIsLoading(true);
         try {
-          const response = await fetch('/api/resume/roast', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(resumeData),
-          });
-
-          if (!response.ok) {
-            throw new Error('Failed to roast resume');
-          }
-
-          const data = await response.json();
+          const data = await roastResume(resumeData);
           setRoastData(data);
         } catch (err: any) {
           setError(err.message || 'An error occurred during roast');

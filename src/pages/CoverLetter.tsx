@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { FileText, Download, Copy, Loader2, Sparkles, Wand2 } from 'lucide-react';
 import { useResumeStore } from '../store/useResumeStore';
+import { generateCoverLetter } from '../services/gemini';
 
 const CoverLetter = () => {
   const { resumeData } = useResumeStore();
@@ -14,12 +15,7 @@ const CoverLetter = () => {
     if (!jobDescription || !resumeData) return;
     setIsGenerating(true);
     try {
-      const response = await fetch('/api/cover-letter/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resumeData, jobDescription }),
-      });
-      const data = await response.json();
+      const data = await generateCoverLetter(resumeData, jobDescription);
       setOptions(data.options);
     } catch (err) {
       console.error(err);
